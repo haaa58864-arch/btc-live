@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BTC Live</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{--bg:#000;--card:#0c0e13;--line:rgba(255,255,255,.08);--text:#f4f6fa;--muted:#7d8798;--acc:#4d7cff;--acc2:#22d3ee;--warn:#ffb020;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(700px 380px at 85% -8%,rgba(77,124,255,.22),transparent),radial-gradient(600px 340px at -10% 0%,rgba(34,211,238,.10),transparent),#000;color:var(--text);font:15px/1.4 -apple-system,"Segoe UI",Inter,Roboto,sans-serif;padding:18px 14px 44px;font-variant-numeric:tabular-nums}
+.wrap{max-width:900px;margin:0 auto}
+header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:18px}
+.pair{color:var(--muted);font-size:12px;letter-spacing:.18em}
+.price{font-size:44px;font-weight:800;letter-spacing:-.03em;line-height:1.1;background:linear-gradient(90deg,#fff,#9db8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.chg{font-size:13px;color:var(--muted)}
+.live{font-size:12px;color:var(--muted);text-align:right;padding:6px 10px;border:1px solid var(--line);border-radius:999px}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--acc2);box-shadow:0 0 10px var(--acc2);margin-right:6px;animation:p 2s infinite}
+@keyframes p{50%{opacity:.3}}
+.card{background:linear-gradient(160deg,#12151c,var(--card) 60%);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.04)}
+.status{margin-bottom:14px;border-color:rgba(77,124,255,.5);box-shadow:0 0 40px rgba(77,124,255,.15)}
+.status.warn{border-color:rgba(255,176,32,.6);background:linear-gradient(135deg,rgba(255,176,32,.16),var(--card));box-shadow:0 0 40px rgba(255,176,32,.18)}
+.status .big{font-size:24px;font-weight:800}
+.status.warn .big{color:var(--warn)}
+.status .sub{color:var(--muted);font-size:14px;margin-top:3px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.lbl{color:var(--muted);font-size:11px;letter-spacing:.16em;text-transform:uppercase;margin-bottom:10px}
+.val{font-size:30px;font-weight:800;letter-spacing:-.02em;margin-bottom:6px}
+.row{display:flex;justify-content:space-between;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
+.row:first-of-type{border-top:0}
+.row span:first-child{color:var(--muted)}
+.bar{height:8px;border-radius:6px;background:rgba(255,255,255,.07);overflow:hidden;margin:10px 0 8px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));box-shadow:0 0 12px var(--acc);width:50%;transition:width .5s}
+.sp{width:100%;height:64px;margin-top:6px}
+.sp polyline{fill:none;stroke:var(--acc2);stroke-width:2;stroke-linejoin:round;filter:drop-shadow(0 0 4px var(--acc2))}
+.sp polygon{fill:url(#g);stroke:none}
+.liq{font-size:13px;max-height:190px;overflow:auto}
+.liq div{display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line)}
+.liq div:first-child{border-top:0}
+.empty{color:var(--muted)}
+a.btn{display:block;text-align:center;margin-top:16px;padding:15px;border-radius:16px;border:1px solid rgba(77,124,255,.5);background:linear-gradient(135deg,rgba(77,124,255,.22),rgba(34,211,238,.08));color:var(--text);text-decoration:none;font-weight:700}
+.note{color:var(--muted);font-size:12px;margin-top:12px;text-align:center}
+
+body::before,body::after{content:"";position:fixed;z-index:-1;width:420px;height:420px;border-radius:50%;filter:blur(90px);opacity:.35;animation:orb 18s ease-in-out infinite alternate}
+body::before{background:#4d7cff;top:-120px;right:-100px}
+body::after{background:#22d3ee;bottom:-160px;left:-120px;animation-delay:-9s;opacity:.2}
+@keyframes orb{to{transform:translate(-60px,80px) scale(1.2)}}
+@keyframes rise{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+.card{animation:rise .7s cubic-bezier(.2,.8,.2,1) both;transition:transform .25s,border-color .25s}
+.card:hover,.card:active{transform:translateY(-3px);border-color:rgba(77,124,255,.45)}
+.grid .card:nth-child(1){animation-delay:.1s}.grid .card:nth-child(2){animation-delay:.18s}.grid .card:nth-child(3){animation-delay:.26s}.grid .card:nth-child(4){animation-delay:.34s}.grid .card:nth-child(5){animation-delay:.42s}.grid .card:nth-child(6){animation-delay:.5s}
+.tick{animation:tick .9s ease-out}
+@keyframes tick{0%{color:var(--acc2);text-shadow:0 0 18px var(--acc2);transform:scale(1.04)}100%{text-shadow:none;transform:none}}
+.status.warn{animation:rise .7s both,glow 2.4s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 70px rgba(255,176,32,.38)}}
+.gauge{position:relative;height:8px;border-radius:6px;margin:12px 0 4px;background:linear-gradient(90deg,rgba(255,176,32,.55),rgba(255,255,255,.1) 25%,rgba(255,255,255,.1) 75%,rgba(255,176,32,.55))}
+.gauge i{position:absolute;top:-5px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:#fff;box-shadow:0 0 14px var(--acc2),0 0 0 4px rgba(34,211,238,.25);left:50%;transition:left .8s cubic-bezier(.2,.8,.2,1)}
+.gl{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:6px}
+.bar.rsi{background:linear-gradient(90deg,rgba(255,255,255,.07) 29.5%,rgba(255,255,255,.35) 30%,rgba(255,255,255,.07) 30.5% 69.5%,rgba(255,255,255,.35) 70%,rgba(255,255,255,.07) 70.5%)}
+.liq div{animation:slide .5s ease-out}
+@keyframes slide{from{opacity:0;transform:translateX(-14px);background:rgba(255,176,32,.25)}to{opacity:1;transform:none;background:transparent}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.chart{margin-bottom:14px}
+.chart svg{width:100%;height:190px;display:block}
+#sNote{margin-top:8px;color:var(--text);opacity:.85;font-size:14px;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div><div class="pair">BTC / USDT</div><div class="price" id="price">—</div><div class="chg" id="chg">за 24ч: —</div></div>
+<div class="live"><span class="dot"></span><span id="upd">загрузка…</span></div>
+</header>
+
+<div class="card status" id="status"><div class="big" id="sBig">Загрузка…</div><div class="sub" id="sSub"></div><div id="sNote"></div></div>
+
+<div class="card chart"><div class="lbl">Цена · 1ч · 48 свечей</div><svg id="ch" viewBox="0 0 400 160" preserveAspectRatio="none"></svg><div class="gl" style="margin:8px 0 0"><span id="chLo"></span><span id="chHi"></span></div><div class="chg" id="lv" style="margin-top:6px"></div></div>
+
+<div class="grid">
+<div class="card"><div class="lbl">Funding</div><div class="val" id="fAvg">—</div><div class="gauge"><i id="fg"></i></div><div class="gl"><span>−0.05%</span><span>0</span><span>+0.05%</span></div>
+<div class="row"><span>Binance</span><b id="fB">—</b></div>
+<div class="row"><span>Bybit</span><b id="fY">—</b></div>
+<div class="row"><span>OKX</span><b id="fO">—</b></div></div>
+
+<div class="card"><div class="lbl">Open Interest</div><div class="val" id="oi">—</div>
+<div class="row"><span>за 1 час</span><b id="oi1">—</b></div>
+<div class="row"><span>за 24 часа</span><b id="oi24">—</b></div></div>
+
+<div class="card"><div class="lbl">Long / Short (топ-трейдеры Binance)</div><div class="val" id="lsv">—</div>
+<div class="bar"><i id="lsb"></i></div>
+<div class="row"><span>Лонги</span><b id="lL">—</b></div>
+<div class="row"><span>Шорты</span><b id="lS">—</b></div>
+<div class="row"><span>Вся толпа, лонги</span><b id="gL">—</b></div></div>
+
+<div class="card"><div class="lbl">CVD (24ч, Binance Futures)</div><div class="val" id="cvd">—</div>
+<svg class="sp" id="sp" viewBox="0 0 200 56" preserveAspectRatio="none"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22d3ee" stop-opacity=".35"/><stop offset="1" stop-color="#22d3ee" stop-opacity="0"/></linearGradient></defs><polygon points=""/><polyline points=""/></svg>
+<div class="chg" id="cvdT"></div></div>
+
+<div class="card"><div class="lbl">Рынок сейчас</div>
+<div class="row"><span>Базис (фьючерс к споту)</span><b id="bas">—</b></div>
+<div class="row"><span>До выплаты funding</span><b id="nf">—</b></div>
+<div class="lbl" style="margin:14px 0 0">Стакан у цены</div>
+<div class="bar"><i id="obb"></i></div><div class="gl"><span id="obB">—</span><span id="obA">—</span></div></div>
+
+<div class="card"><div class="lbl">RSI 14 (1ч)</div><div class="val" id="rsi">—</div>
+<div class="bar rsi"><i id="rsib"></i></div>
+<div class="chg" id="rsiT"></div></div>
+
+<div class="card"><div class="lbl">Ликвидации (онлайн)</div><div class="chg" id="liqT" style="margin-bottom:6px">с открытия страницы</div><div class="liq" id="liq"><span class="empty">Ждём ликвидации…</span></div></div>
+</div>
+
+<a class="btn" href="https://www.coinglass.com/pro/futures/LiquidationHeatMap" target="_blank" rel="noopener">Liquidation Heatmap (Coinglass) →</a>
+<div class="note">Данные: Binance, Bybit, OKX. Обновление каждые 10 секунд.</div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const setT=(id,x)=>{const e=$(id);if(e.textContent!==x){e.textContent=x;e.classList.remove('tick');void e.offsetWidth;e.classList.add('tick')}};
+const G={};
+const B='https://fapi.binance.com';
+const j=async u=>{const r=await fetch(u);if(!r.ok)throw 0;return r.json()};
+const sgn=(n,d=4,u='%')=>n==null||isNaN(n)?'—':(n>0?'+':n<0?'−':'')+Math.abs(n).toFixed(d)+u;
+const usd=n=>n==null?'—':(n>=1e9?(n/1e9).toFixed(2)+'B':n>=1e6?(n/1e6).toFixed(1)+'M':n.toFixed(0));
+const pct=(a,b)=>b?(a/b-1)*100:null;
+
+function rsi(c,p=14){if(c.length<p+1)return null;let g=0,l=0;for(let i=1;i<=p;i++){const d=c[i]-c[i-1];d>0?g+=d:l-=d}g/=p;l/=p;
+for(let i=p+1;i<c.length;i++){const d=c[i]-c[i-1];g=(g*(p-1)+(d>0?d:0))/p;l=(l*(p-1)+(d<0?-d:0))/p}
+return l===0?100:100-100/(1+g/l)}
+
+async function load(){
+const R=await Promise.allSettled([
+j(B+'/fapi/v1/ticker/24hr?symbol=BTCUSDT'),
+j(B+'/fapi/v1/premiumIndex?symbol=BTCUSDT'),
+j('https://api.bybit.com/v5/market/tickers?category=linear&symbol=BTCUSDT'),
+j('https://www.okx.com/api/v5/public/funding-rate?instId=BTC-USDT-SWAP'),
+j(B+'/futures/data/openInterestHist?symbol=BTCUSDT&period=1h&limit=25'),
+j(B+'/futures/data/topLongShortPositionRatio?symbol=BTCUSDT&period=1h&limit=1'),
+j(B+'/fapi/v1/klines?symbol=BTCUSDT&interval=1h&limit=100'),
+j(B+'/futures/data/globalLongShortAccountRatio?symbol=BTCUSDT&period=1h&limit=1'),
+j(B+'/fapi/v1/depth?symbol=BTCUSDT&limit=1000'),
+j(B+'/fapi/v1/klines?symbol=BTCUSDT&interval=1d&limit=3')]);
+const v=i=>R[i].status==='fulfilled'?R[i].value:null;
+const t=v(0),p=v(1),by=v(2),ok=v(3),oh=v(4),ls=v(5),k=v(6),gl=v(7),ob=v(8),d1=v(9);
+
+if(t){G.pc=+t.priceChangePercent;setT('price',(+t.lastPrice).toLocaleString('en-US',{maximumFractionDigits:0}));setT('chg','за 24ч: '+sgn(+t.priceChangePercent,2));}
+
+const f=[p?+p.lastFundingRate*100:null,by?+by.result.list[0].fundingRate*100:null,ok?+ok.data[0].fundingRate*100:null];
+setT('fB',sgn(f[0]));setT('fY',sgn(f[1]));setT('fO',sgn(f[2]));
+const fv=f.filter(x=>x!=null);
+const avg=fv.length?fv.reduce((a,b)=>a+b)/fv.length:null;
+setT('fAvg',sgn(avg));
+if(avg!=null)$('fg').style.left=Math.max(3,Math.min(97,50+avg/0.1*50))+'%';
+if(p){G.nf=+p.nextFundingTime;setT('bas',sgn((+p.markPrice/+p.indexPrice-1)*100,3))}
+if(ob&&ob.bids&&ob.asks){let Bv=0,Av=0;ob.bids.forEach(x=>Bv+=x[0]*x[1]);ob.asks.forEach(x=>Av+=x[0]*x[1]);$('obb').style.width=(Bv/(Bv+Av)*100)+'%';setT('obB','Покупатели $'+usd(Bv));setT('obA','Продавцы $'+usd(Av))}
+if(gl&&gl[0]){G.gL=+gl[0].longAccount*100;setT('gL',G.gL.toFixed(1)+'%')}
+const st=$('status');
+if(avg==null){setT('sBig','Нет данных funding');setT('sSub','Проверь интернет или VPN.');st.className='card status'}
+else if(avg>=0.05){st.className='card status warn';setT('sBig','Плюс: лонги перегреты');setT('sSub','Funding '+sgn(avg)+'. Риск падения. Проверь Ratio: лонгов должно быть больше.')}
+else if(avg<=-0.05){st.className='card status warn';setT('sBig','Минус: шорты перегреты');setT('sSub','Funding '+sgn(avg)+'. Возможен отскок вверх. Проверь Ratio: шортов должно быть больше.')}
+else{st.className='card status';setT('sBig','Норма');setT('sSub','Funding '+sgn(avg)+', порог 0.05%. Ничего не делаем.')}
+
+if(oh&&oh.length>1){const h=oh.map(x=>+x.sumOpenInterestValue),n=h.length;
+G.oi=pct(h[n-1],h[0]);setT('oi','$'+usd(h[n-1]));setT('oi1',sgn(pct(h[n-1],h[n-2]),2));setT('oi24',sgn(pct(h[n-1],h[0]),2))}
+
+if(ls&&ls[0]){const L=+ls[0].longAccount*100,S=+ls[0].shortAccount*100;G.L=L;
+setT('lsv',(+ls[0].longShortRatio).toFixed(2));setT('lL',L.toFixed(1)+'%');setT('lS',S.toFixed(1)+'%');$('lsb').style.width=L+'%'}
+
+if(k&&k.length){const c=k.map(x=>+x[4]),d=k.slice(-24).map(x=>2*(+x[10])-(+x[7]));
+let s=0;const cum=d.map(x=>s+=x);
+G.s=s;setT('cvd',(s>0?'+':s<0?'−':'')+'$'+usd(Math.abs(s)));
+setT('cvdT',s>0?'Больше покупок рынком':'Больше продаж рынком');
+const mn=Math.min(...cum),mx=Math.max(...cum),rg=(mx-mn)||1;
+const pts=cum.map((y,i)=>(i/(cum.length-1)*200).toFixed(1)+','+(52-(y-mn)/rg*48).toFixed(1)).join(' ');
+$('sp').querySelector('polyline').setAttribute('points',pts);$('sp').querySelector('polygon').setAttribute('points',pts+' 200,56 0,56');
+const cd=k.slice(-48),LV=d1&&d1.length>1?[['Open дня',+d1[d1.length-1][1]],['Вчера макс',+d1[d1.length-2][2]],['Вчера мин',+d1[d1.length-2][3]]]:[],lo=Math.min(...cd.map(x=>+x[3]),...LV.map(l=>l[1])),hi=Math.max(...cd.map(x=>+x[2]),...LV.map(l=>l[1])),RG=(hi-lo)||1,Y=v=>(158-(v-lo)/RG*152).toFixed(1),cw=400/cd.length;
+let h2='';cd.forEach((x,i)=>{const o=+x[1],c2=+x[4],cx=(i+.5)*cw,col=c2>=o?'#22d3ee':'#8b6bff';
+h2+=`<line x1="${cx}" x2="${cx}" y1="${Y(+x[2])}" y2="${Y(+x[3])}" stroke="${col}" stroke-width="1.2" vector-effect="non-scaling-stroke"/><rect x="${cx-cw*.32}" width="${cw*.64}" y="${Y(Math.max(o,c2))}" height="${Math.max(1,Math.abs(Y(o)-Y(c2)))}" fill="${col}" rx="1"/>`});
+const ly=Y(+cd[cd.length-1][4]);h2+=`<line x1="0" x2="400" y1="${ly}" y2="${ly}" stroke="#fff" stroke-opacity=".5" stroke-dasharray="3 4" vector-effect="non-scaling-stroke"/>`;
+LV.forEach((l,i)=>{const yy=Y(l[1]);h2+=`<line x1="0" x2="400" y1="${yy}" y2="${yy}" stroke="${i?'#ffffff':'#ffb020'}" stroke-opacity="${i?.3:.8}" vector-effect="non-scaling-stroke"/>`});setT('lv',LV.map(l=>l[0]+' '+Math.round(l[1]).toLocaleString('en-US')).join(' · '));
+$('ch').innerHTML=h2;setT('chLo','Мин: '+Math.round(lo).toLocaleString('en-US'));setT('chHi','Макс: '+Math.round(hi).toLocaleString('en-US'));
+const r=rsi(c);if(r!=null){setT('rsi',r.toFixed(1));$('rsib').style.width=r+'%';setT('rsiT',r>=70?'Перекупленность (70+)':r<=30?'Перепроданность (30−)':'Нейтрально (30–70)')}}
+
+const nt=[];
+if(G.pc!=null&&G.oi!=null){const pu=G.pc>0,ou=G.oi>0;
+nt.push(pu&&ou?'Цена и OI растут: рост подтверждён новыми позициями.':pu?'Цена растёт, OI падает: закрываются шорты, рост слабее.':ou?'Цена падает, OI растёт: набирают шорты.':'Цена и OI падают: выбивают и закрывают лонги.')}
+if(G.L!=null)nt.push(G.L>60?'Топ-трейдеры в основном в лонге ('+G.L.toFixed(0)+'%).':G.L<40?'Топ-трейдеры в основном в шорте ('+(100-G.L).toFixed(0)+'%).':'Топ-трейдеры поровну.');
+if(G.gL!=null&&G.L!=null&&Math.abs(G.L-G.gL)>=8)nt.push('Топы ('+G.L.toFixed(0)+'%) и толпа ('+G.gL.toFixed(0)+'%) расходятся по лонгам.');
+if(G.s!=null)nt.push(G.s>0?'CVD плюс: рынком покупают.':'CVD минус: рынком продают.');
+setT('sNote',nt.join(' '));
+const hot=avg!=null&&Math.abs(avg)>=0.05;
+if(hot&&!G.hot&&navigator.vibrate)navigator.vibrate([200,100,200]);
+document.title=(hot?'⚠ ':'')+'BTC Live';G.hot=hot;
+$('upd').textContent=new Date().toLocaleTimeString('ru-RU');
+}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+load();setInterval(load,10000);
+setInterval(()=>{if(!G.nf)return;const m=Math.max(0,G.nf-Date.now()),h=Math.floor(m/36e5),mi=Math.floor(m%36e5/6e4),se=Math.floor(m%6e4/1e3);$('nf').textContent=h+':'+String(mi).padStart(2,'0')+':'+String(se).padStart(2,'0')},1000);
+
+function ws(){
+const w=new WebSocket('wss://fstream.binance.com/ws/btcusdt@forceOrder');
+w.onmessage=e=>{const o=JSON.parse(e.data).o;if(!o)return;
+const longLiq=o.S==='SELL',val=+o.ap*+o.z,box=$('liq');
+G[longLiq?'LL':'LS']=(G[longLiq?'LL':'LS']||0)+val;$('liqT').textContent='Лонги $'+usd(G.LL||0)+' · Шорты $'+usd(G.LS||0)+' (с открытия страницы)';
+if(box.querySelector('.empty'))box.innerHTML='';
+const d=document.createElement('div');
+d.innerHTML='<span>'+(longLiq?'Лонг ликвидирован':'Шорт ликвидирован')+'</span><b>$'+usd(val)+' · '+Math.round(+o.ap).toLocaleString('en-US')+'</b>';
+box.prepend(d);while(box.children.length>10)box.lastChild.remove()};
+w.onclose=()=>setTimeout(ws,3000);
+}
+ws();
+</script>
+</body>
+</html>
